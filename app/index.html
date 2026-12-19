@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Pulse</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="data" href="project-data.json" type="application/json">
+</head>
+<body>
+  <main class="dashboard" aria-labelledby="dashboard-title">
+    <header class="dashboard-header">
+      <p>Team overview</p>
+      <h1 id="dashboard-title">Project Pulse</h1>
+    </header>
+
+    <section class="dashboard-summary" aria-label="Project summary" aria-live="polite">
+      <p id="summary-text">Loading projects…</p>
+    </section>
+
+    <section aria-label="Projects">
+      <div id="project-grid" class="project-grid" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script>
+    const grid = document.querySelector("#project-grid");
+    const summary = document.querySelector("#summary-text");
+    const allowedStatuses = new Set(["on-track", "at-risk", "in-progress", "completed"]);
+    const allowedPriorities = new Set(["high", "medium", "low"]);
+
+    function showError(message) {
+      grid.replaceChildren();
+      summary.textContent = "Unable to show projects";
+
+      const error = document.createElement("p");
+      error.className = "load-error";
+      error.setAttribute("role", "alert");
+      error.textContent = message;
+      grid.append(error);
+    }
+
+    function labelFor(value) {
+      return value
+        .split("-")
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ");
+    }
+
+    function renderProjects(projects) {
+      grid.replaceChildren();
+
+      if (projects.length === 0) {
+        showError("No projects are available right now.");
+        return;
+      }
+
+      summary.textContent = `${projects.length} project${projects.length === 1 ? "" : "s"} in view`;
+      const fragment = document.createDocumentFragment();
+
+      projects.forEach((project) => {
+        const card = document.createElement("article");
+        card.className = "project-card";
+
+        const header = document.createElement("header");
+        header.className = "project-card__header";
+
+        const name = document.createElement("h2");
+        name.className = "project-card__name";
+        name.textContent = project.name;
+
+        const owner = document.createElement("p");
+        owner.className = "project-card__owner";
+        owner.textContent = `Owner: ${project.owner}`;
+
+        header.append(name, owner);
+
+        const meta = document.createElement("div");
+        meta.className = "project-card__meta";
+
+        const status = document.createElement("span");
+        status.className = "status-badge";
+        status.dataset.status = project.status;
+        status.textContent = `Status: ${labelFor(project.status)}`;
+
+        const priority = document.createElement("span");
+        priority.className = "priority-badge";
+        priority.dataset.priority = project.priority;
+        priority.textContent = `Priority: ${labelFor(project.priority)}`;
+
+        meta.append(status, priority);
+
+        const activity = document.createElement("p");
+        activity.className = "project-card__activity";
+        activity.textContent = `Recent activity: ${project.recentActivity}`;
+
+        card.append(header, meta, activity);
+        fragment.append(card);
+      });
+
+      grid.append(fragment);
+    }
+
+    function isValidProject(project) {
+      if (!project || typeof project !== "object") {
+        return false;
+      }
+
+      const fields = ["name", "owner", "status", "recentActivity", "priority"];
+      return fields.every((field) => typeof project[field] === "string" && project[field].trim() !== "")
+        && allowedStatuses.has(project.status)
+        && allowedPriorities.has(project.priority);
+    }
+
+    async function loadProjects() {
+      try {
+        const response = await fetch("./project-data.json");
+        if (!response.ok) {
+          throw new Error(`The project data request failed (${response.status}).`);
+        }
+
+        const data = await response.json();
+        if (!data || !Array.isArray(data.projects)) {
+          showError("Project data is invalid: expected a top-level projects array.");
+          return;
+        }
+
+        if (!data.projects.every(isValidProject)) {
+          showError("Project data is invalid: every project needs name, owner, status, recentActivity, and priority with valid values.");
+          return;
+        }
+
+        renderProjects(data.projects);
+      } catch (error) {
+        showError(`Could not load project data. ${error instanceof Error ? error.message : "Please try again."}`);
+      }
+    }
+
+    loadProjects();
+  </script>
+</body>
+</html>

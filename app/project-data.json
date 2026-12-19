@@ -1,0 +1,39 @@
+{
+  "projects": [
+    {
+      "name": "Website Refresh",
+      "owner": "Maya Chen",
+      "status": "on-track",
+      "recentActivity": "Homepage prototype approved and moved into accessibility review.",
+      "priority": "high"
+    },
+    {
+      "name": "Mobile Onboarding",
+      "owner": "Theo Ramirez",
+      "status": "at-risk",
+      "recentActivity": "Analytics events are pending final review after a verification delay.",
+      "priority": "high"
+    },
+    {
+      "name": "Customer Insights Hub",
+      "owner": "Priya Kapoor",
+      "status": "in-progress",
+      "recentActivity": "Research synthesis was published to the shared workspace.",
+      "priority": "medium"
+    },
+    {
+      "name": "Billing Self-Service",
+      "owner": "Jordan Lee",
+      "status": "completed",
+      "recentActivity": "Invoice download flow completed user acceptance testing.",
+      "priority": "medium"
+    },
+    {
+      "name": "Documentation Audit",
+      "owner": "Sam Okafor",
+      "status": "on-track",
+      "recentActivity": "API guides are organized and ready for technical editing.",
+      "priority": "low"
+    }
+  ]
+}
